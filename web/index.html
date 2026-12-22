@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Уценка и перемещения</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><span>ВПК-7 · учебный проект</span><h1 id="title">Планирование товаров</h1><p>Меньше списаний. Понятные расчёты.</p></header>
+  <main>
+    <aside id="status" role="status">Загрузка…</aside>
+    <section><h2>Расчёт плана</h2><form id="calculate">
+      <label>Дата расчёта<input id="date" type="date" value="2026-12-16" required></label>
+      <label>Срок перевозки, дней<input id="travel" type="number" min="0" max="30" value="1" required></label>
+      <label>Общий лимит, упаковок<input id="limit" type="number" min="0" max="100000" value="100" required></label>
+      <button>Рассчитать</button>
+    </form><p class="hint">Демонстрационные данные: 16.12.2026. В день окончания срока товар уже не продаётся. План не изменяет реальные остатки.</p></section>
+    <section id="results" hidden><h2>Результаты</h2><div id="summary"></div><div id="tables"></div><details><summary>Полный ответ API</summary><pre id="json"></pre></details></section>
+    <section><h2>Личный кабинет</h2><form id="login"><label>Логин<input id="username" value="student" autocomplete="username"></label><label>Пароль<input id="password" type="password" value="exam-demo" autocomplete="current-password"></label><button>Войти</button></form><p class="hint">Учебная учётная запись. Для размещения в интернете пароль необходимо изменить.</p><button id="history" type="button">Открыть историю планов</button><div id="history-results"></div></section>
+    <footer><a href="/docs/">Swagger UI</a> · <a href="http://localhost:3001">Перемещения</a> · <a href="http://localhost:3002">Уценка</a></footer>
+  </main><script src="app.js"></script>
+</body></html>

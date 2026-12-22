@@ -1,0 +1,17 @@
+{
+  "name": "retail-planning",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Учебные сервисы перемещений и уценки",
+  "scripts": {
+    "start": "node src/start.js",
+    "test": "node --test",
+    "start:transfers": "node src/server.js transfers",
+    "start:markdowns": "node src/server.js markdowns"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "engines": { "node": ">=18" }
+}
