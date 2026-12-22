@@ -69,3 +69,37 @@ test('Ошибочный JSON возвращает 400, неизвестный �
   assert.equal((await fetch(`${host.url}/api/markdown-plans`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{broken' })).status, 400);
   assert.equal((await fetch(`${host.url}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"username":"student","password":"wrong"}' })).status, 401);
 });
+
+test('Облачный режим требует входа и проверяет дату до вызова перемещений', async t => {
+  const key = 'integration-test-key';
+  const originalKey = process.env.SERVICE_API_KEY;
+  process.env.SERVICE_API_KEY = key;
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'vpk7-cloud-'));
+  const transfersHost = express();
+  const markdownsHost = express();
+  const transfers = await listen(transfersHost);
+  const markdowns = await listen(markdownsHost);
+  t.after(() => {
+    if (originalKey === undefined) delete process.env.SERVICE_API_KEY;
+    else process.env.SERVICE_API_KEY = originalKey;
+    for (const { server } of [transfers, markdowns]) { server.closeAllConnections(); server.close(); }
+  });
+  transfersHost.use(createApp('transfers', { storageDirectory: directory, markdownsUrl: markdowns.url }));
+  markdownsHost.use(createApp('markdowns', { storageDirectory: directory, transfersUrl: transfers.url }));
+
+  const date = { asOfDate: '2026-12-16' };
+  function post(url, body, token) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+  }
+  const url = `${markdowns.url}/api/markdown-plans`;
+  assert.equal((await post(url, date)).status, 401);
+  assert.equal((await post(`${transfers.url}/api/transfer-plans`, date)).status, 401);
+  const { token } = await (await post(`${markdowns.url}/api/login`, { username: 'student', password: 'exam-demo' })).json();
+  const invalid = await post(url, { asOfDate: '2026-02-30' }, token);
+  assert.equal(invalid.status, 400);
+  assert.deepEqual(await invalid.json(), { error: 'Несуществующая дата' });
+  const result = await post(url, date, token);
+  assert.equal(result.status, 201);
+  const plan = await result.json();
+  assert.equal(plan.recommendations.find(item => item.storeId === 'A' && item.productId === 'yogurt').best.discountPercent, 35);
+});

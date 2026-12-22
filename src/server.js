@@ -1,5 +1,5 @@
 const express = require('express');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, timingSafeEqual } = require('node:crypto');
 const path = require('node:path');
 const swaggerUi = require('swagger-ui-express');
 const { createStorage } = require('./storage');
@@ -16,6 +16,33 @@ function createApp(service, { storageDirectory, transfersUrl, markdownsUrl } = {
   const auth = createAuth();
   const transferBase = transfersUrl || process.env.TRANSFERS_URL || 'http://127.0.0.1:3001';
   const markdownBase = markdownsUrl || process.env.MARKDOWNS_URL || 'http://127.0.0.1:3002';
+  const serviceKey = process.env.SERVICE_API_KEY;
+  const serviceKeyBytes = serviceKey && Buffer.from(serviceKey);
+  const transferHeaders = serviceKey ? { 'X-Service-Key': serviceKey } : {};
+  function requireCalculationAccess(req, res, next) {
+    if (!serviceKeyBytes) return next();
+    if (service === 'markdowns') return auth.requireUser(req, res, next);
+    const suppliedKey = Buffer.from(req.get('X-Service-Key') || '');
+    if (suppliedKey.length === serviceKeyBytes.length && timingSafeEqual(suppliedKey, serviceKeyBytes)) return next();
+    return auth.requireUser(req, res, next);
+  }
+
+  if (serviceKey) {
+    // Общий лимит на процесс: не зависит от присланных клиентом адресов и заголовков.
+    let resetAt = 0;
+    let requests = 0;
+    app.use('/api', (req, res, next) => {
+      if (req.method !== 'POST' && req.method !== 'PUT') return next();
+      const now = Date.now();
+      if (now >= resetAt) {
+        resetAt = now + 60_000;
+        requests = 0;
+      }
+      if (++requests <= 60) return next();
+      res.set('Retry-After', String(Math.ceil((resetAt - now) / 1000)));
+      return res.status(429).json({ error: 'Слишком много запросов. Повторите позже.' });
+    });
+  }
   app.use(express.json({ limit: '512kb' }));
   app.use((req, res, next) => {
     const origin = process.env.FRONTEND_ORIGIN;
@@ -63,10 +90,14 @@ function createApp(service, { storageDirectory, transfersUrl, markdownsUrl } = {
       store.save();
       res.json({ revision: store.get().revision, policies });
     }));
-    app.post('/api/markdown-plans', handle(async (req, res) => {
+    app.post('/api/markdown-plans', requireCalculationAccess, handle(async (req, res) => {
+      const { asOfDate, travelDays = 1, transferLimit = 100 } = req.body || {};
+      parseDate(asOfDate);
+      requireNumber(travelDays, 'travelDays', { integer: true, max: 30 });
+      requireNumber(transferLimit, 'transferLimit', { integer: true, max: 100000 });
       const revision = store.get().revision;
       const data = structuredClone(store.get());
-      const transfers = await requestJson(`${transferBase}/api/transfer-plans`, { method: 'POST', body: JSON.stringify(req.body) });
+      const transfers = await requestJson(`${transferBase}/api/transfer-plans`, { method: 'POST', headers: transferHeaders, body: JSON.stringify({ asOfDate, travelDays, transferLimit }) });
       if (!Array.isArray(transfers.stockAfterTransfers) || !Array.isArray(transfers.demandForecasts)) throw new RemoteServiceError('Некорректная структура плана перемещений');
       if (store.get().revision !== revision) throw new RemoteServiceError('Настройки изменились во время расчёта. Повторите запрос.');
       const result = calculateMarkdownPlan(transfers, data, data.policies);
@@ -108,7 +139,7 @@ function createApp(service, { storageDirectory, transfersUrl, markdownsUrl } = {
       store.save();
       res.status(201).json(sale);
     }));
-    app.post('/api/transfer-plans', handle(async (req, res) => {
+    app.post('/api/transfer-plans', requireCalculationAccess, handle(async (req, res) => {
       const revision = store.get().revision;
       const data = structuredClone(store.get());
       const policies = await requestJson(`${markdownBase}/api/demand-policies`);
