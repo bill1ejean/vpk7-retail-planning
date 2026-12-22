@@ -141,9 +141,10 @@ function createApp(service, { storageDirectory, transfersUrl, markdownsUrl } = {
 }
 
 if (require.main === module) {
-  const service = process.argv[2];
+  const service = process.argv[2] || process.env.SERVICE;
   const port = Number(process.env.PORT || (service === 'transfers' ? 3001 : 3002));
-  createApp(service).listen(port, () => console.log(`${service}: http://localhost:${port}`));
+  const storageDirectory = process.env.DATA_DIRECTORY || undefined;
+  createApp(service, { storageDirectory }).listen(port, () => console.log(`${service}: http://localhost:${port}`));
 }
 
 module.exports = { createApp };
