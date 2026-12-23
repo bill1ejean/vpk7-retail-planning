@@ -5,7 +5,7 @@ const { example } = require('../example');
 const { isDate } = require('../dates');
 
 const request = { asOfDate: '2026-12-16', travelDays: 1, transferLimit: 100 };
-const policy = { source: 'demo', revision: 1, baseDemandMultiplier: 1 };
+const policy = { source: 'markdowns', revision: 1, baseDemandMultiplier: 1 };
 function data() { return { ...example(), revision: 1 }; }
 
 test('Пример первой практики: перевозим 8, в А остаётся 22 до продаж, списание 12', () => {

@@ -39,7 +39,7 @@ function validatePlan(plan, request) {
     && Number.isSafeInteger(plan.policy?.revision) && plan.policy.revision >= 0
     && Number.isFinite(plan.policy.baseDemandMultiplier)
     && plan.policy.baseDemandMultiplier >= 0 && plan.policy.baseDemandMultiplier <= 10
-    && ['demo', 'markdowns'].includes(plan.policy.source)
+    && plan.policy.source === 'markdowns'
     && Array.isArray(plan.stockForecasts) && Array.isArray(plan.demandForecasts));
 
   const validName = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 80;

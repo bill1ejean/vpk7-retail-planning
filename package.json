@@ -6,7 +6,6 @@
   "scripts": {
     "start": "node server.js",
     "start:markdowns": "node markdowns/server.js",
-    "demo": "node demo-api.js",
     "test": "node --test"
   },
   "engines": { "node": ">=18" },
