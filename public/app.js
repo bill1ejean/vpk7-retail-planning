@@ -123,7 +123,7 @@ function renderPlan(plan) {
   result.append(element('p', labels[plan.freshness] || 'План сохранён. Фактические остатки не изменены.', 'notice'));
   result.append(element('p', `Дата расчёта: ${formatDate(plan.request.asOfDate)}. Перевозка: ${plan.request.travelDays} дн. `
     + `Общий лимит: ${plan.request.transferLimit} шт.; назначено ${plan.usedLimit} шт.`));
-  const source = plan.policy.source === 'demo' ? 'ДЕМОНСТРАЦИОННЫЙ API, не сервис Антона' : 'API сервиса уценки';
+  const source = plan.policy.source === 'demo' ? 'бывший демо-источник' : 'API сервиса уценки';
   result.append(element('p', `Источник коэффициента: ${source}. Коэффициент ${number(plan.policy.baseDemandMultiplier)}; `
     + `версия настроек ${plan.policy.revision}. Версия партий и продаж: ${plan.sourceRevision}.`, 'notice'));
   result.append(element('h3', '1. Откуда берётся спрос'));
@@ -175,7 +175,7 @@ async function loadHistory() {
       $('#result').scrollIntoView({ behavior: 'smooth' });
     }));
     return [new Date(plan.createdAt).toLocaleString('ru-RU'), formatDate(plan.asOfDate),
-      `${plan.transfers} строк / ${plan.usedLimit} шт.`, plan.source === 'demo' ? 'Демо API' : 'Уценка',
+      `${plan.transfers} строк / ${plan.usedLimit} шт.`, plan.source === 'demo' ? 'Бывший демо-источник' : 'Уценка',
       plan.sourceChanged ? 'Свои данные изменились' : 'Версии проверяются при открытии', open, deleteButton('transfer-plans', plan)];
   });
   $('#history-table').replaceChildren(table(['Создан', 'Дата расчёта', 'Перевозки', 'Источник', 'Актуальность', '', ''], rows, 'Сохранённых планов пока нет.'));

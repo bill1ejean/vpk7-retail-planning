@@ -9,7 +9,7 @@ async function fetchPolicy(url) {
       || typeof data.baseDemandMultiplier !== 'number'
       || !Number.isFinite(data.baseDemandMultiplier)
       || data.baseDemandMultiplier < 0 || data.baseDemandMultiplier > 10
-      || !['demo', 'markdowns'].includes(data.source)) {
+      || data.source !== 'markdowns') {
       throw new Error('Неверный формат настроек спроса');
     }
     return { revision: data.revision, baseDemandMultiplier: data.baseDemandMultiplier, source: data.source };

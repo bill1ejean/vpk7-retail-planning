@@ -69,9 +69,6 @@ function createMarkdownApp(options = {}) {
     if (initial.plans.length >= 100) return res.status(409).json({ error: 'Сохранено 100 планов. Удалите лишние из истории.' });
     const upstream = await fetchTransfer(transferUrl, '/api/transfer-plans', transferRequest);
     validatePlan(upstream, transferRequest);
-    if (upstream.policy.source !== 'markdowns') {
-      return res.status(502).json({ error: 'Перемещения используют демонстрационные настройки. Запустите их с адресом сервиса уценки.' });
-    }
     const latest = storage.read();
     if (initial.revision !== latest.revision || upstream.policy.revision !== latest.revision
       || upstream.policy.baseDemandMultiplier !== latest.baseDemandMultiplier) {

@@ -19,7 +19,7 @@ async function listen(app, t) {
 async function setup(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'transfer-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const state = { source: 'demo', revision: 1, baseDemandMultiplier: 1, fail: false, bad: false };
+  const state = { source: 'markdowns', revision: 1, baseDemandMultiplier: 1, fail: false, bad: false };
   const external = express();
   external.get('/api/demand-policies', (req, res) => {
     if (state.fail) return res.status(503).json({ error: 'offline' });
@@ -69,6 +69,9 @@ test('Недоступный или некорректный внешний API:
   assert.equal((await call('/api/transfer-plans', 'POST', request)).status, 502);
   state.fail = false;
   state.bad = true;
+  assert.equal((await call('/api/transfer-plans', 'POST', request)).status, 502);
+  state.bad = false;
+  state.source = 'demo';
   assert.equal((await call('/api/transfer-plans', 'POST', request)).status, 502);
   assert.equal((await call('/api/transfer-plans')).body.length, 0);
 });
