@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Перемещения товаров</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><div class="wrap">
+    <p class="eyebrow">Сервис товароведа</p>
+    <h1>Перемещения товаров</h1>
+    <p>Введите остатки и продажи — узнайте, куда перевезти излишки до окончания срока годности.</p>
+    <nav aria-label="Разделы">
+      <button data-tab="batches" aria-current="page">1. Партии</button>
+      <button data-tab="sales">2. Продажи</button>
+      <button data-tab="calculation">3. Расчёт</button>
+      <button data-tab="history">История</button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <p id="message" role="status" hidden></p>
+    <section id="batches" class="page">
+      <div class="section-title"><h2>Что сейчас лежит в магазинах</h2><button id="example" class="secondary">Загрузить пример из практики №1</button></div>
+      <p>Это исходные остатки, введённые вручную. Одна строка — партия с одним сроком годности. Расчёт их не меняет.</p>
+      <form id="batch-form" class="card form-row">
+        <label>Магазин<input name="store" placeholder="Например: А" maxlength="80" list="stores" required></label>
+        <label>Товар<input name="product" placeholder="Например: Йогурт" maxlength="80" list="products" required></label>
+        <label>Количество, шт.<input name="quantity" type="number" min="1" max="1000000" step="1" required></label>
+        <label>Годен до, не включая<input name="expiresOn" type="date" required></label>
+        <button type="submit">Добавить партию</button>
+      </form>
+      <div id="batches-table"></div>
+      <p class="hint">Для исправления удалите строку и добавьте правильную. Названия должны совпадать: «А» и «Магазин А» — разные магазины.</p>
+    </section>
+    <section id="sales" class="page" hidden>
+      <h2>Сколько продавали раньше</h2>
+      <p>Введите итог продаж товара за день. Для расчёта берём 14 дней до выбранной даты. День без записи считаем нулевым.</p>
+      <form id="sale-form" class="card form-row">
+        <label>Магазин<input name="store" maxlength="80" list="stores" required></label>
+        <label>Товар<input name="product" maxlength="80" list="products" required></label>
+        <label>Дата продажи<input name="date" type="date" required></label>
+        <label>Продано, шт.<input name="quantity" type="number" min="0" max="1000000" step="1" required></label>
+        <button type="submit">Добавить продажи</button>
+      </form>
+      <div id="sales-table"></div>
+      <p class="hint">Получателю не обязательно иметь партию на складе. Достаточно его истории продаж — по ней определяется спрос.</p>
+    </section>
+    <section id="calculation" class="page" hidden>
+      <h2>Рассчитать перемещения</h2>
+      <p>Сначала загрузите пример или заполните партии и продажи. Коэффициент спроса получаем отдельным HTTP-запросом из API уценки.</p>
+      <form id="calculate-form" class="card form-row">
+        <label>Дата расчёта<input name="asOfDate" type="date" value="2026-12-16" required></label>
+        <label>Перевозка, дней<input name="travelDays" type="number" min="0" max="30" step="1" value="1" required></label>
+        <label>Общий лимит, шт.<input name="transferLimit" type="number" min="0" max="1000000" step="1" value="100" required></label>
+        <label>Товар<select name="product"><option value="">Все товары</option></select></label>
+        <button type="submit">Рассчитать и сохранить</button>
+      </form>
+      <div class="notice"><strong>Внешний API:</strong> <span id="policy-url"></span><br>Без ответа API новый план не создаётся. Демонстрационный источник явно отмечается в результате.</div>
+      <div id="result" hidden></div>
+    </section>
+    <section id="history" class="page" hidden>
+      <div class="section-title"><h2>Сохранённые планы</h2><button id="refresh-history" class="secondary">Обновить</button></div>
+      <p>Каждый план хранит свой снимок данных. Изменения партий и продаж не переписывают старый результат.</p>
+      <div id="history-table"></div>
+    </section>
+    <datalist id="stores"></datalist><datalist id="products"></datalist>
+    <footer>Учебный расчёт рекомендаций. Реальные отгрузки и списания не выполняются. Вход не требуется.</footer>
+  </main>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

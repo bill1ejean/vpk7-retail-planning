@@ -1,0 +1,13 @@
+{
+  "name": "store-transfers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Расчёт перемещений скоропортящихся товаров между магазинами",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node demo-api.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.2" }
+}
