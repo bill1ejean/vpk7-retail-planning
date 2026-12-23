@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Уценка товаров</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">ВПК-7 · Сервис Антона Мастерских</p>
+      <h1>Уценка товаров</h1>
+      <p>Сравните полную цену и скидки для остатков после планируемых перемещений.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="message" role="status" aria-live="polite" hidden></p>
+    <section class="card">
+      <div class="section-title">
+        <h2>Новый план</h2>
+        <button id="fill-example" type="button" class="secondary">Заполнить пример</button>
+      </div>
+      <p class="hint">Для примера сначала загрузите исходные данные в сервисе перемещений. Название товара должно совпадать в обоих сервисах.</p>
+      <form id="calculation">
+        <div class="form-row">
+          <label>Дата расчёта <input name="asOfDate" type="date" value="2026-12-16" required></label>
+          <label>Перевозка, дней <input name="travelDays" type="number" min="0" max="30" value="1" required></label>
+          <label>Лимит перевозки, шт. <input name="transferLimit" type="number" min="0" max="1000000" value="100" required></label>
+          <label>Товар <input name="product" maxlength="80" required></label>
+        </div>
+        <h3>Условия продажи</h3>
+        <div class="form-row">
+          <label>Обычная цена, ₽ <input name="price" type="number" min="0" max="100000" step="0.01" required></label>
+          <label>Списание единицы, ₽ <input name="wasteCost" type="number" min="0" max="100000" step="0.01" required></label>
+          <label>Предельная скидка, % <input name="maxDiscountPercent" type="number" min="0" max="100" step="0.01" required></label>
+        </div>
+        <h3>Варианты скидки</h3>
+        <p class="hint">Вариант без скидки добавляется автоматически. Коэффициент 1,7 означает спрос в 1,7 раза выше базового. Его можно ввести вручную или взять из <a href="#observations">справочника прошлых акций</a>.</p>
+        <div id="discounts"></div>
+        <p><button id="add-discount" type="button" class="secondary">Добавить скидку</button></p>
+        <button id="calculate" type="submit">Рассчитать</button>
+      </form>
+    </section>
+    <section id="result" class="card" hidden aria-label="Результат"></section>
+    <section id="observations" class="card">
+      <h2>Справочник прошлых акций</h2>
+      <p class="hint">Запишите фактические средние продажи в сопоставимые дни, когда товар был в наличии. Коэффициент = продажи со скидкой ÷ продажи без скидки.</p>
+      <form id="observation-form" class="form-row">
+        <label>Товар <input name="product" maxlength="80" required></label>
+        <label>Дата окончания акции <input name="endedOn" type="date" required></label>
+        <label>Скидка, % <input name="discountPercent" type="number" min="0.01" max="100" step="0.01" required></label>
+        <label>Без скидки, шт./день <input name="regularDailySales" type="number" min="0" max="1000000" step="any" required></label>
+        <label>Со скидкой, шт./день <input name="discountedDailySales" type="number" min="0" max="1000000" step="any" required></label>
+        <button id="save-observation" type="submit">Сохранить акцию</button>
+      </form>
+      <p class="hint">Для нового плана подходят записи по выбранному товару, если акция закончилась до даты расчёта.</p>
+      <div id="observation-list"></div>
+    </section>
+    <section class="card">
+      <h2>История планов</h2>
+      <div id="history"></div>
+    </section>
+    <details class="card">
+      <summary>Коэффициент базового спроса для перемещений</summary>
+      <p class="hint">Применяется ко всем товарам в сервисе перемещений. Коэффициенты отдельных скидок задаются в форме выше.</p>
+      <form id="policy" class="form-row">
+        <label>Базовый коэффициент <input name="baseDemandMultiplier" type="number" min="0" max="10" step="any" required></label>
+        <button type="submit">Сохранить</button>
+      </form>
+    </details>
+  </main>
+</body>
+</html>
